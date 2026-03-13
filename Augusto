@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema CargoVigilante Pro</title>
+    <style>
+        :root { --primary: #002d5c; --secondary: #f39c12; --danger: #e74c3c; --success: #2ecc71; }
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; background: #f4f7f6; display: flex; flex-direction: column; height: 100vh; }
+        header { background: var(--primary); color: white; padding: 15px; text-align: center; }
+        .container { display: flex; flex-wrap: wrap; gap: 20px; padding: 20px; flex: 1; overflow-y: auto; }
+        .card { background: white; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); padding: 20px; flex: 1; min-width: 300px; }
+        h2 { border-bottom: 2px solid #eee; padding-bottom: 10px; color: var(--primary); }
+        .status-badge { padding: 5px 10px; border-radius: 20px; font-size: 0.8em; color: white; }
+        .btn { width: 100%; padding: 12px; margin: 10px 0; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 1em; transition: 0.3s; }
+        .btn-alert { background: var(--danger); color: white; }
+        .btn-check { background: var(--success); color: white; }
+        .btn-info { background: var(--primary); color: white; }
+        #map-mock { background: #e0e0e0; height: 150px; border-radius: 5px; display: flex; align-items: center; justify-content: center; text-align: center; margin: 10px 0; }
+        .alert-box { background: #ffebeb; border-left: 5px solid var(--danger); padding: 10px; margin-top: 10px; display: none; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>CargoVigilante - Controle de Jornada</h1>
+</header>
+
+<div class="container">
+    <div class="card" id="painel-motorista">
+        <h2>Painel do Motorista</h2>
+        <p>Motorista ID: <strong>MOT-9921</strong></p>
+        
+        <div id="map-mock">
+            <p id="localizacao-texto">Obtendo sua localização GPS...</p>
+        </div>
+
+        <button class="btn btn-info" onclick="buscarPousoProximo()">📍 Buscar Estrutura de Pouso Próxima</button>
+        
+        <div id="pouso-info" style="font-size: 0.9em; color: #555; margin-bottom: 10px;"></div>
+
+        <label>Status da Fase:</label>
+        <select id="faseInput" class="btn" style="background: white; border: 1px solid #ccc; color: black;">
+            <option value="Dirigindo">Dirigindo</option>
+            <option value="Carga/Descarga">Carga/Descarga</option>
+            <option value="Pausa Obrigatória">Pausa Obrigatória</option>
+        </select>
+
+        <button class="btn btn-check" onclick="atualizarEmpresa()">✅ Confirmar Atualização de Fase</button>
+        
+        <button class="btn btn-alert" onclick="alertaCansaco()">⚠️ ESTOU CANSADO / FADIGA</button>
+
+        <div id="timer-fadiga" style="text-align: center; margin-top: 10px; font-weight: bold;">
+            Tempo de Direção: <span id="clock">00:00:00</span>
+        </div>
+    </div>
+
+    <div class="card" id="painel-empresa">
+        <h2>Vigilância (Central de Controle)</h2>
+        <div id="alerta-empresa" class="alert-box">
+            <strong>ALERTA CRÍTICO:</strong> Motorista MOT-9921 relatou cansaço extremo!
+        </div>
+        
+        <table width="100%" style="border-collapse: collapse; margin-top: 20px;">
+            <tr style="background: #eee;">
+                <th style="padding: 10px; text-align: left;">Motorista</th>
+                <th style="padding: 10px; text-align: left;">Fase Atual</th>
+                <th style="padding: 10px; text-align: left;">Localização</th>
+            </tr>
+            <tr style="border-bottom: 1px solid #eee;">
+                <td style="padding: 10px;">MOT-9921<br><small>João S.</small></td>
+                <td style="padding: 10px;"><span id="v-fase" class="status-badge" style="background:var(--success)">Dirigindo</span></td>
+                <td style="padding: 10px;"><small id="v-local">Sincronizando...</small></td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+<script>
+    let segundos = 0;
+    
+    // Simulação de cronômetro de jornada
+    setInterval(() => {
+        segundos++;
+        let h = Math.floor(segundos / 3600);
+        let m = Math.floor((segundos % 3600) / 60);
+        let s = segundos % 60;
+        document.getElementById('clock').innerText = 
+            `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+        
+        // Alerta de fadiga automático após 4 horas (simulado aqui com 10 segundos para teste)
+        if(segundos == 10) {
+            alert("AVISO DE SEGURANÇA: Você está dirigindo há muito tempo. Considere uma parada no próximo ponto de apoio!");
+        }
+    }, 1000);
+
+    function atualizarEmpresa() {
+        const fase = document.getElementById('faseInput').value;
+        document.getElementById('v-fase').innerText = fase;
+        alert("Fase enviada com sucesso para a central!");
+    }
+
+    function alertaCansaco() {
+        document.getElementById('alerta-empresa').style.display = 'block';
+        alert("A central foi notificada sobre seu estado. Procure o ponto de parada mais próximo!");
+    }
+
+    function buscarPousoProximo() {
+        // Simulando busca por geolocalização
+        document.getElementById('pouso-info').innerHTML = `
+            <strong>Pouso Encontrado:</strong> Posto Graal - Rodovia BR-116<br>
+            <strong>Distância:</strong> 12km (15 min)<br>
+            <strong>Estrutura:</strong> Dormitório, Chuveiros e Restaurante.
+        `;
+    }
+
+    // Obter localização real do navegador
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition((pos) => {
+            const loc = `Lat: ${pos.coords.latitude.toFixed(2)}, Lon: ${pos.coords.longitude.toFixed(2)}`;
+            document.getElementById('localizacao-texto').innerText = "📍 Sua posição: " + loc;
+            document.getElementById('v-local').innerText = loc;
+        });
+    }
+</script>
+
+</body>
+</html>
